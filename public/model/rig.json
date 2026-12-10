@@ -1,0 +1,644 @@
+{
+  "modelName": "达妮娅 Dania · NB3 Transparent Live2D",
+  "version": "1.0.0-nb3-transparent",
+  "canvasWidth": 1752,
+  "canvasHeight": 2336,
+  "headPivot": [
+    0.5,
+    0.274486
+  ],
+  "neckPivot": [
+    0.5,
+    0.300514
+  ],
+  "eyeRCenter": [
+    0.453482,
+    0.214041
+  ],
+  "eyeLCenter": [
+    0.544521,
+    0.212971
+  ],
+  "mouthCenter": [
+    0.500285,
+    0.252997
+  ],
+  "parts": [
+    {
+      "id": "back_hair",
+      "name": "Back Hair (3-Step)",
+      "nameZh": "后发（三段摆锤）",
+      "group": "hair",
+      "zIndex": 0,
+      "pivot": [
+        0.499715,
+        0.125873
+      ],
+      "meshCols": 16,
+      "meshRows": 14,
+      "src": "./model/parts/back_hair.png",
+      "bounds": {
+        "x": 255,
+        "y": 185,
+        "w": 1241,
+        "h": 1363
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "swallowtail_R",
+      "name": "Right Swallowtail Coat",
+      "nameZh": "右后粉色燕尾",
+      "group": "accessory",
+      "zIndex": 1,
+      "pivot": [
+        0.330965,
+        0.650557
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./model/parts/swallowtail_R.png",
+      "bounds": {
+        "x": 256,
+        "y": 1429,
+        "w": 381,
+        "h": 907
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "swallowtail_L",
+      "name": "Left Swallowtail Coat",
+      "nameZh": "左后粉色燕尾",
+      "group": "accessory",
+      "zIndex": 2,
+      "pivot": [
+        0.669035,
+        0.650942
+      ],
+      "meshCols": 8,
+      "meshRows": 14,
+      "src": "./model/parts/swallowtail_L.png",
+      "bounds": {
+        "x": 1115,
+        "y": 1430,
+        "w": 381,
+        "h": 906
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_R",
+      "name": "Right Arm & Pink Sleeve",
+      "nameZh": "右臂与粉色广袖",
+      "group": "body",
+      "zIndex": 3,
+      "pivot": [
+        0.35665,
+        0.405779
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./model/parts/arm_R.png",
+      "bounds": {
+        "x": 165,
+        "y": 864,
+        "w": 541,
+        "h": 839
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "arm_L",
+      "name": "Left Arm & Pink Sleeve",
+      "nameZh": "左臂与粉色广袖",
+      "group": "body",
+      "zIndex": 4,
+      "pivot": [
+        0.644321,
+        0.40655
+      ],
+      "meshCols": 10,
+      "meshRows": 14,
+      "src": "./model/parts/arm_L.png",
+      "bounds": {
+        "x": 1048,
+        "y": 866,
+        "w": 539,
+        "h": 837
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "body_inner",
+      "name": "Torso, Dress & Legs",
+      "nameZh": "躯干、主裙与腿部",
+      "group": "body",
+      "zIndex": 5,
+      "pivot": [
+        0.5,
+        0.287671
+      ],
+      "meshCols": 16,
+      "meshRows": 36,
+      "src": "./model/parts/body_inner.png",
+      "bounds": {
+        "x": 356,
+        "y": 587,
+        "w": 1040,
+        "h": 1749
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "cat_plushie",
+      "name": "Black Cat Plushie Charm",
+      "nameZh": "腰间黑猫玩偶挂件",
+      "group": "accessory",
+      "zIndex": 6,
+      "pivot": [
+        0.402112,
+        0.458579
+      ],
+      "meshCols": 6,
+      "meshRows": 8,
+      "src": "./model/parts/cat_plushie.png",
+      "bounds": {
+        "x": 604,
+        "y": 1045,
+        "w": 201,
+        "h": 328
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "ear_R",
+      "name": "Right Ear",
+      "nameZh": "右耳（负视差）",
+      "group": "head",
+      "zIndex": 7,
+      "pivot": [
+        0.423231,
+        0.221104
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./model/parts/ear_R.png",
+      "bounds": {
+        "x": 708,
+        "y": 465,
+        "w": 67,
+        "h": 103
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "ear_L",
+      "name": "Left Ear",
+      "nameZh": "左耳（负视差）",
+      "group": "head",
+      "zIndex": 8,
+      "pivot": [
+        0.576769,
+        0.218536
+      ],
+      "meshCols": 4,
+      "meshRows": 4,
+      "src": "./model/parts/ear_L.png",
+      "bounds": {
+        "x": 978,
+        "y": 458,
+        "w": 65,
+        "h": 105
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "face_base",
+      "name": "Clean Face Base",
+      "nameZh": "无五官干净脸底",
+      "group": "head",
+      "zIndex": 9,
+      "pivot": [
+        0.5,
+        0.267295
+      ],
+      "meshCols": 14,
+      "meshRows": 14,
+      "src": "./model/parts/face_base.png",
+      "bounds": {
+        "x": 716,
+        "y": 238,
+        "w": 320,
+        "h": 420
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "nose",
+      "name": "Nose Tip",
+      "nameZh": "鼻尖（高正视差）",
+      "group": "face",
+      "zIndex": 10,
+      "pivot": [
+        0.495434,
+        0.233519
+      ],
+      "meshCols": 2,
+      "meshRows": 2,
+      "src": "./model/parts/nose.png",
+      "bounds": {
+        "x": 852,
+        "y": 525,
+        "w": 32,
+        "h": 41
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R",
+      "name": "Right Eye (Open)",
+      "nameZh": "右眼（睁眼）",
+      "group": "face",
+      "zIndex": 11,
+      "pivot": [
+        0.453482,
+        0.214041
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./model/parts/eye_R.png",
+      "bounds": {
+        "x": 738,
+        "y": 467,
+        "w": 113,
+        "h": 66
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L",
+      "name": "Left Eye (Open)",
+      "nameZh": "左眼（睁眼）",
+      "group": "face",
+      "zIndex": 12,
+      "pivot": [
+        0.544521,
+        0.212971
+      ],
+      "meshCols": 8,
+      "meshRows": 6,
+      "src": "./model/parts/eye_L.png",
+      "bounds": {
+        "x": 898,
+        "y": 464,
+        "w": 112,
+        "h": 67
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_closed",
+      "name": "Closed Smile Mouth",
+      "nameZh": "微笑闭口",
+      "group": "face",
+      "zIndex": 13,
+      "pivot": [
+        0.500285,
+        0.252997
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/mouth_closed.png",
+      "bounds": {
+        "x": 847,
+        "y": 580,
+        "w": 59,
+        "h": 22
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "brow_R",
+      "name": "Right Eyebrow",
+      "nameZh": "右眉（支持透眉）",
+      "group": "face",
+      "zIndex": 14,
+      "pivot": [
+        0.457477,
+        0.195634
+      ],
+      "meshCols": 8,
+      "meshRows": 2,
+      "src": "./model/parts/brow_R.png",
+      "bounds": {
+        "x": 755,
+        "y": 442,
+        "w": 93,
+        "h": 30
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "brow_L",
+      "name": "Left Eyebrow",
+      "nameZh": "左眉（支持透眉）",
+      "group": "face",
+      "zIndex": 15,
+      "pivot": [
+        0.539098,
+        0.193921
+      ],
+      "meshCols": 8,
+      "meshRows": 2,
+      "src": "./model/parts/brow_L.png",
+      "bounds": {
+        "x": 898,
+        "y": 440,
+        "w": 93,
+        "h": 26
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_bangs",
+      "name": "Front Bangs & Side Hair",
+      "nameZh": "前刘海、发箍与侧发",
+      "group": "hair",
+      "zIndex": 16,
+      "pivot": [
+        0.485445,
+        0.103185
+      ],
+      "meshCols": 14,
+      "meshRows": 12,
+      "src": "./model/parts/hair_bangs.png",
+      "bounds": {
+        "x": 595,
+        "y": 186,
+        "w": 511,
+        "h": 688
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "hair_bow_L",
+      "name": "Left Side Bow & Ribbon",
+      "nameZh": "左侧蝴蝶结与垂坠丝带",
+      "group": "accessory",
+      "zIndex": 17,
+      "pivot": [
+        0.611672,
+        0.114777
+      ],
+      "meshCols": 8,
+      "meshRows": 12,
+      "src": "./model/parts/hair_bow_L.png",
+      "bounds": {
+        "x": 981,
+        "y": 63,
+        "w": 259,
+        "h": 641
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "ahoge",
+      "name": "Top Ahoge",
+      "nameZh": "头顶呆毛",
+      "group": "hair",
+      "zIndex": 18,
+      "pivot": [
+        0.490582,
+        0.100514
+      ],
+      "meshCols": 6,
+      "meshRows": 6,
+      "src": "./model/parts/ahoge.png",
+      "bounds": {
+        "x": 819,
+        "y": 129,
+        "w": 81,
+        "h": 115
+      },
+      "visible": true,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_closed",
+      "name": "Right Closed Happy Eye",
+      "nameZh": "右闭眼（笑眼）",
+      "group": "face",
+      "zIndex": 19,
+      "pivot": [
+        0.459475,
+        0.214255
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/eye_R_closed.png",
+      "bounds": {
+        "x": 761,
+        "y": 486,
+        "w": 88,
+        "h": 29
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_closed",
+      "name": "Left Closed Happy Eye",
+      "nameZh": "左闭眼（笑眼）",
+      "group": "face",
+      "zIndex": 20,
+      "pivot": [
+        0.539954,
+        0.213185
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/eye_L_closed.png",
+      "bounds": {
+        "x": 900,
+        "y": 483,
+        "w": 92,
+        "h": 30
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "eye_R_starry",
+      "name": "Right Starry Eye",
+      "nameZh": "右星星眼",
+      "group": "face",
+      "zIndex": 21,
+      "pivot": [
+        0.453482,
+        0.214041
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/eye_R_starry.png",
+      "bounds": {
+        "x": 738,
+        "y": 467,
+        "w": 113,
+        "h": 66
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "eye_L_starry",
+      "name": "Left Starry Eye",
+      "nameZh": "左星星眼",
+      "group": "face",
+      "zIndex": 22,
+      "pivot": [
+        0.544521,
+        0.212971
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/eye_L_starry.png",
+      "bounds": {
+        "x": 898,
+        "y": 464,
+        "w": 112,
+        "h": 67
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_A",
+      "name": "Mouth A (Wide Open)",
+      "nameZh": "口型 A（大张）",
+      "group": "face",
+      "zIndex": 23,
+      "pivot": [
+        0.500285,
+        0.254709
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/mouth_A.png",
+      "bounds": {
+        "x": 846,
+        "y": 574,
+        "w": 62,
+        "h": 42
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_I",
+      "name": "Mouth I (Smile Teeth)",
+      "nameZh": "口型 I（露齿笑）",
+      "group": "face",
+      "zIndex": 24,
+      "pivot": [
+        0.500285,
+        0.254709
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/mouth_I.png",
+      "bounds": {
+        "x": 842,
+        "y": 582,
+        "w": 68,
+        "h": 26
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_U",
+      "name": "Mouth U (Pout)",
+      "nameZh": "口型 U（嘟嘴）",
+      "group": "face",
+      "zIndex": 25,
+      "pivot": [
+        0.500285,
+        0.252997
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/mouth_U.png",
+      "bounds": {
+        "x": 860,
+        "y": 577,
+        "w": 32,
+        "h": 28
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_E",
+      "name": "Mouth E (Medium Open)",
+      "nameZh": "口型 E（微张）",
+      "group": "face",
+      "zIndex": 26,
+      "pivot": [
+        0.500285,
+        0.254709
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/mouth_E.png",
+      "bounds": {
+        "x": 848,
+        "y": 576,
+        "w": 56,
+        "h": 37
+      },
+      "visible": false,
+      "opacity": 1
+    },
+    {
+      "id": "mouth_O",
+      "name": "Mouth O (Round Open)",
+      "nameZh": "口型 O（圆口）",
+      "group": "face",
+      "zIndex": 27,
+      "pivot": [
+        0.500285,
+        0.254709
+      ],
+      "meshCols": 8,
+      "meshRows": 4,
+      "src": "./model/parts/mouth_O.png",
+      "bounds": {
+        "x": 856,
+        "y": 570,
+        "w": 42,
+        "h": 49
+      },
+      "visible": false,
+      "opacity": 1
+    }
+  ]
+}
