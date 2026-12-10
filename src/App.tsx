@@ -154,6 +154,8 @@ export function App() {
   mobileSheetRef.current = mobileSheet;
   const trackingModeRef = useRef(trackingMode);
   trackingModeRef.current = trackingMode;
+  const anchorBodyOnHeadTrackingRef = useRef(Boolean(manifest?.neckYaw));
+  anchorBodyOnHeadTrackingRef.current = Boolean(manifest?.neckYaw);
   const physicsConfigRef = useRef(physicsConfig);
   physicsConfigRef.current = physicsConfig;
   const trackingConfigRef = useRef(trackingConfig);
@@ -430,6 +432,7 @@ export function App() {
       }
 
       const mode = trackingModeRef.current;
+      const anchorBodyOnHeadTracking = anchorBodyOnHeadTrackingRef.current;
       const working: ParamValues = { ...manualParamsRef.current };
       let allowAutoBlink = true;
 
@@ -443,13 +446,15 @@ export function App() {
         working.ParamAngleX = cx * 24;
         working.ParamAngleY = cy * 18;
         working.ParamAngleZ = cx * -7.5;
-        working.ParamBodyAngleX = cx * 9.5;
-        working.ParamBodyAngleY = cy * 4.5;
-        working.ParamBodyAngleZ = cx * -5.5;
         working.ParamEyeBallX = cx * 0.88;
         working.ParamEyeBallY = cy * 0.75;
-        working.ParamArmL = -cx * 0.14 + cy * 0.08;
-        working.ParamArmR = cx * 0.14 + cy * 0.08;
+        if (!anchorBodyOnHeadTracking) {
+          working.ParamBodyAngleX = cx * 9.5;
+          working.ParamBodyAngleY = cy * 4.5;
+          working.ParamBodyAngleZ = cx * -5.5;
+          working.ParamArmL = -cx * 0.14 + cy * 0.08;
+          working.ParamArmR = cx * 0.14 + cy * 0.08;
+        }
       } else if (mode === 'demo') {
         const t = now / 1000;
         working.ParamAngleX = Math.sin(t * 0.92) * 16 + Math.sin(t * 0.37) * 4;
@@ -483,7 +488,12 @@ export function App() {
         latestTelemetry = tel;
         if (tracked && tel.faceDetected) {
           allowAutoBlink = false;
-          Object.assign(working, tracked);
+          if (anchorBodyOnHeadTracking) {
+            const { ParamBodyAngleX, ParamBodyAngleY, ParamBodyAngleZ } = working;
+            Object.assign(working, tracked, { ParamBodyAngleX, ParamBodyAngleY, ParamBodyAngleZ });
+          } else {
+            Object.assign(working, tracked);
+          }
         }
         drawLandmarksOverlay(
           trackerRef.current.getLandmarks(),
@@ -502,7 +512,8 @@ export function App() {
         dt,
         working,
         physicsConfigRef.current,
-        allowAutoBlink
+        allowAutoBlink,
+        !anchorBodyOnHeadTracking
       );
       liveParamsRef.current = finalParams;
 

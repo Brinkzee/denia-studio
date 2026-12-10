@@ -101,6 +101,18 @@ export interface RigManifest {
   canvasHeight: number;
   headPivot: [number, number];
   neckPivot: [number, number];
+  // Normalized bounds for local yaw in the combined torso and neck mesh.
+  neckYaw?: {
+    topY?: number;
+    baseY: number;
+    radiusX: number;
+    skinRadiusX?: number;
+    collarTopY: number;
+    collarHoldY?: number;
+    maxShiftX?: number;
+    collarTopShiftX?: number;
+    collarFaceShiftX?: number;
+  };
   eyeLCenter: [number, number];
   eyeRCenter: [number, number];
   mouthCenter: [number, number];

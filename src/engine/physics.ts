@@ -92,7 +92,8 @@ export class Live2DPhysicsEngine {
     dtRaw: number,
     input: ParamValues,
     config: PhysicsConfig,
-    allowAutoBlink: boolean
+    allowAutoBlink: boolean,
+    headYawDrivesCloth = true
   ): ParamValues {
     const dt = Math.min(Math.max(dtRaw, 0.001), 0.05);
     this.elapsed += dt;
@@ -228,7 +229,8 @@ export class Live2DPhysicsEngine {
 
       // Pleated Skirt Heavy Cloth Sway (driven by body turn, lean, and head follow-through)
       const bodyGravityTilt = (-out.ParamBodyAngleZ / 12) * 0.85 + (-out.ParamBodyAngleX / 15) * 0.25;
-      const clothImpulse = (-vbx * 0.042 - vbz * 0.055 - vx * 0.008) * 18 * clothMult;
+      const headClothImpulse = headYawDrivesCloth ? -vx * 0.008 : 0;
+      const clothImpulse = (-vbx * 0.042 - vbz * 0.055 + headClothImpulse) * 18 * clothMult;
       const [skirtOut] = this.skirtChain.step(
         dt,
         (bodyGravityTilt + breeze2 * 0.65) * clothMult,

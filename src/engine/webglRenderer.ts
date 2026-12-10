@@ -19,6 +19,14 @@ interface LoadedPart {
 // Deformation coefficients are measured in units of a 1152-high rig.
 const DEFORMATION_HEIGHT = 1152;
 const SIMPLE_EYE_CLOSED_AT = 0.08;
+const NECK_SKIN_RADIUS_MULTIPLIER = 1.24;
+const REAR_NECK_YAW_FOLLOW = 0.6;
+// Fractions of the skin span: 605 and 628 on Dania's 600–650 atlas band.
+const REAR_NECK_INDENT_START = 0.1;
+const REAR_NECK_INDENT_PEAK = 0.56;
+const REAR_NECK_INDENT_PX = 4;
+const DEFAULT_COLLAR_TOP_YAW_WEIGHT = 14 / 61;
+const DEFAULT_COLLAR_FACE_YAW_WEIGHT = 11 / 61;
 
 const VERT_SRC = `#version 300 es
 precision highp float;
@@ -167,6 +175,23 @@ function rotate2D(x: number, y: number, px: number, py: number, rad: number): [n
   return [px + dx * c - dy * s, py + dx * s + dy * c];
 }
 
+function smoothFalloff(progress: number): number {
+  const t = 1 - Math.max(0, Math.min(1, progress));
+  return t * t * (3 - 2 * t);
+}
+
+function refineMeshAxis(
+  samples: number[], start: number, end: number, origin: number, size: number, subdivisions = 16
+): void {
+  for (let i = 0; i <= subdivisions; i++) {
+    const value = (start + (end - start) * i / subdivisions - origin) / size;
+    if (value > 0 && value < 1 && samples.every((sample) => Math.abs(sample - value) > 1e-6)) {
+      samples.push(value);
+    }
+  }
+  samples.sort((a, b) => a - b);
+}
+
 export class Live2DWebGLRenderer {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
@@ -259,8 +284,35 @@ export class Live2DWebGLRenderer {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
       gl.generateMipmap(gl.TEXTURE_2D);
 
-      const cols = Math.max(2, meta.meshCols);
-      const rows = Math.max(2, meta.meshRows);
+      const baseCols = Math.max(2, meta.meshCols);
+      const baseRows = Math.max(2, meta.meshRows);
+      const meshU = Array.from({ length: baseCols + 1 }, (_, i) => i / baseCols);
+      const meshV = Array.from({ length: baseRows + 1 }, (_, i) => i / baseRows);
+      if (meta.id === 'body_inner' && manifest.neckYaw) {
+        const center = manifest.neckPivot[0] * manifest.canvasWidth;
+        const radius = manifest.neckYaw.radiusX * manifest.canvasWidth;
+        const top = (manifest.neckYaw.topY ?? manifest.headPivot[1]) * manifest.canvasHeight;
+        const collarTop = manifest.neckYaw.collarTopY * manifest.canvasHeight;
+        const bottom = manifest.neckYaw.baseY * manifest.canvasHeight;
+        const collarHold = (manifest.neckYaw.collarHoldY ?? (manifest.neckYaw.collarTopY + manifest.neckYaw.baseY) / 2) *
+          manifest.canvasHeight;
+        // Insert vertices at the start and end of each falloff and the collar plateau.
+        refineMeshAxis(meshU, center - radius, center + radius, meta.bounds.x, meta.bounds.w);
+        const skinRadius = (manifest.neckYaw.skinRadiusX ?? manifest.neckYaw.radiusX * NECK_SKIN_RADIUS_MULTIPLIER) *
+          manifest.canvasWidth;
+        refineMeshAxis(meshU, center - skinRadius, center + skinRadius, meta.bounds.x, meta.bounds.w);
+        const jewelTop = collarTop + (collarHold - collarTop) * 0.4;
+        const skinSpan = collarTop - top;
+        refineMeshAxis(meshV, top - skinSpan * 0.2, top, meta.bounds.y, meta.bounds.h, 4);
+        refineMeshAxis(meshV, top, collarTop, meta.bounds.y, meta.bounds.h, 20);
+        refineMeshAxis(meshV, top + skinSpan * REAR_NECK_INDENT_START,
+          top + skinSpan * REAR_NECK_INDENT_PEAK, meta.bounds.y, meta.bounds.h, 1);
+        refineMeshAxis(meshV, collarTop, jewelTop, meta.bounds.y, meta.bounds.h, 4);
+        refineMeshAxis(meshV, jewelTop, collarHold, meta.bounds.y, meta.bounds.h, 6);
+        refineMeshAxis(meshV, collarHold, bottom, meta.bounds.y, meta.bounds.h, 6);
+      }
+      const cols = meshU.length - 1;
+      const rows = meshV.length - 1;
       const vertCount = (cols + 1) * (rows + 1);
       const basePositions = new Float32Array(vertCount * 2);
       const deformedPositions = new Float32Array(vertCount * 2);
@@ -268,10 +320,10 @@ export class Live2DWebGLRenderer {
 
       let vi = 0;
       for (let r = 0; r <= rows; r++) {
-        const v = r / rows;
+        const v = meshV[r];
         const py = meta.bounds.y + v * meta.bounds.h;
         for (let c = 0; c <= cols; c++) {
-          const u = c / cols;
+          const u = meshU[c];
           const px = meta.bounds.x + u * meta.bounds.w;
           basePositions[vi] = px;
           basePositions[vi + 1] = py;
@@ -351,7 +403,7 @@ export class Live2DWebGLRenderer {
     const H = DEFORMATION_HEIGHT;
     const id = part.meta.id;
 
-    const ax = p.ParamAngleX / 30;
+    const ax = Math.max(-1, Math.min(1, p.ParamAngleX / 30));
     const ay = p.ParamAngleY / 30;
     const azRad = (p.ParamAngleZ * Math.PI) / 180;
     const bx = p.ParamBodyAngleX / 15;
@@ -399,7 +451,8 @@ export class Live2DWebGLRenderer {
     //    Head pivots strictly at the live top of the neck -> 0.00px detachment!
     // ------------------------------------------------------------------
     const neckRoll = azRad * 0.32;
-    const neckFollowX = ax * 6.5;
+    const neckMask = manifest.neckYaw;
+    const neckFollowX = ax * (5 + (neckMask ? H * 0.0045 : 0));
     const neckLenScale = 1 + ay * 0.14;
     const neckVecX = headBase0X - neckBase0X + neckFollowX;
     const neckVecY = (headBase0Y - neckBase0Y) * neckLenScale;
@@ -411,6 +464,50 @@ export class Live2DWebGLRenderer {
       liveBodyRollAtNeck + neckRoll
     );
     const totalHeadRoll = liveBodyRollAtNeck + azRad * 0.78;
+
+    const yawBaseY = neckMask ? neckMask.baseY * H : neckBase0Y;
+    const yawTopY = (neckMask?.topY ?? manifest.headPivot[1]) * H;
+    const yawSpan = Math.max(1, yawBaseY - yawTopY);
+    const neckRadius = neckMask ? Math.max(1, neckMask.radiusX * W) : 0;
+    const skinTopRadius = neckMask?.skinRadiusX === undefined
+      ? neckRadius * NECK_SKIN_RADIUS_MULTIPLIER
+      : Math.max(1, neckMask.skinRadiusX * W);
+    const collarTopY = neckMask ? neckMask.collarTopY * H : yawBaseY;
+    const collarHoldY = neckMask?.collarHoldY !== undefined
+      ? neckMask.collarHoldY * H
+      : (collarTopY + yawBaseY) * 0.5;
+    const skinSpan = Math.max(1, collarTopY - yawTopY);
+    const collarEntrySpan = Math.max(1, (collarHoldY - collarTopY) * 0.4);
+    const collarHemSpan = Math.max(1, yawBaseY - collarHoldY);
+    // Measure collar travel independently so tuning the skin above it cannot move the collar.
+    const maxNeckShift = neckMask?.maxShiftX ?? 0;
+    const collarTopWeight = maxNeckShift > 0 && neckMask?.collarTopShiftX !== undefined
+      ? neckMask.collarTopShiftX / maxNeckShift
+      : DEFAULT_COLLAR_TOP_YAW_WEIGHT;
+    const collarFaceWeight = maxNeckShift > 0 && neckMask?.collarFaceShiftX !== undefined
+      ? neckMask.collarFaceShiftX / maxNeckShift
+      : DEFAULT_COLLAR_FACE_YAW_WEIGHT;
+    const isNeckPart = id === 'body_inner' || id === 'neck_shadow';
+    const followNeckYaw = ax !== 0 && isNeckPart;
+    const followNeckRoll = Boolean(neckMask) && azRad !== 0 && isNeckPart;
+    const skinRollPivotY = collarTopY + skinSpan * 0.3;
+    const [skinRollPivotX, liveSkinRollPivotY] = followNeckRoll
+      ? evalBodyPoint(neckBase0X, skinRollPivotY)
+      : [0, 0];
+    // The upper neck already receives 32% of the head roll from applyNeckDeform.
+    const extraSkinRoll = azRad * 0.32;
+    const skinLift = Math.min(1, Math.abs(p.ParamAngleZ) / 30) * 12 / scale;
+
+    // Extra yaw travel at the chin, expressed in head-local X before roll.
+    const [chinYawX, chinYawY] = rotate2D(ax * 5, 0, 0, 0, totalHeadRoll);
+    const neckYawTravel = neckMask?.maxShiftX === undefined ? neckFollowX : ax * neckMask.maxShiftX * W;
+    const [neckAxisX, neckAxisY] = rotate2D(1, 0, 0, 0, liveBodyRollAtNeck + neckRoll);
+    const neckYawX = neckYawTravel * neckAxisX;
+    const neckYawY = neckYawTravel * neckAxisY;
+    const neckShiftX = neckMask?.maxShiftX === undefined ? neckYawX + chinYawX : neckYawX;
+    const neckShiftY = neckMask?.maxShiftX === undefined ? neckYawY + chinYawY : neckYawY;
+    const mouthCenterY = manifest.mouthCenter[1] * H;
+    const lowerFaceSpan = Math.max(1, headBase0Y - mouthCenterY);
 
     const base = part.basePositions;
     const dst = part.deformedPositions;
@@ -569,7 +666,7 @@ export class Live2DWebGLRenderer {
       const weight = t * t * (3 - 2 * t);
       const [bodyX, bodyY] = evalBodyPoint(x, y);
       const [neckX, neckY] = rotate2D(
-        x - neckBase0X + neckFollowX,
+        x - neckBase0X,
         (y - neckBase0Y) * neckLenScale,
         0, 0, liveBodyRollAtNeck + neckRoll
       );
@@ -634,9 +731,13 @@ export class Live2DWebGLRenderer {
 
     const deformFacePoint = (x: number, y: number, u: number, v: number): [number, number] => {
       const [dx, dy] = evalCubicWarpDelta(u, v, this.warpDx, this.warpDy);
-      // Reduce face parallax near the chin to keep it seated on the neck.
+      // Keep the original pitch response at the chin. Additional yaw fades
+      // in below the mouth and shares its full offset with the upper neck.
       const chinLock = 1 - Math.pow(Math.max(0, (v - 0.58) / 0.42), 1.5) * 0.68;
-      return applyHeadTransform(x + dx, y + dy, 0.42 * chinLock, 0.36 * chinLock, 0.055);
+      const [faceX, faceY] = applyHeadTransform(x + dx, y + dy, 0.42 * chinLock, 0.36 * chinLock, 0.055);
+      const t = Math.max(0, Math.min(1, (y - mouthCenterY) / lowerFaceSpan));
+      const follow = t * t * (3 - 2 * t);
+      return [faceX + chinYawX * follow, faceY + chinYawY * follow];
     };
 
     const mouthScaleX =
@@ -989,9 +1090,8 @@ export class Live2DWebGLRenderer {
 
         [x, y] = applyHeadTransform(x, y, 0.76, 0.70, 0.05);
       } else if (vowelPart) {
-        const cy = manifest.mouthCenter[1] * H;
         x += mouthShiftX;
-        y = cy + (y - cy) * (0.70 + mouthOpen * 0.35);
+        y = mouthCenterY + (y - mouthCenterY) * (0.70 + mouthOpen * 0.35);
         [x, y] = applyHeadTransform(x, y, 0.76, 0.70, 0.05);
       } else if (id === 'mouth_pout') {
         const cx = b.x + b.w * 0.5;
@@ -1063,6 +1163,57 @@ export class Live2DWebGLRenderer {
         [x, y] = applyHeadTransform(x, y, 0.72, 0.88, 0.04);
       }
 
+      if (followNeckRoll && by0 < collarTopY) {
+        const skinProgress = (by0 - yawTopY) / skinSpan;
+        const across = Math.abs(bx0 - neckBase0X) / skinTopRadius;
+        const lateral = smoothFalloff((across - 0.4) / 0.5);
+        const rollWeight = smoothFalloff(skinProgress) * lateral;
+        [x, y] = rotate2D(x, y, skinRollPivotX, liveSkinRollPivotY, extraSkinRoll * rollWeight);
+        // Extend only the top of the skin behind the jaw, through the source cut edge.
+        y -= skinLift * smoothFalloff(skinProgress / 0.4) * lateral;
+      }
+
+      if (followNeckYaw && by0 < yawBaseY) {
+        let weight = smoothFalloff((by0 - yawTopY) / yawSpan);
+        let hiddenEdgeTaper = 0;
+        if (neckMask) {
+          if (by0 < collarTopY) {
+            const skinProgress = (by0 - yawTopY) / skinSpan;
+            const skinFollow = smoothFalloff(skinProgress);
+            const radius = neckRadius + (skinTopRadius - neckRadius) * skinFollow;
+            const across = bx0 - neckBase0X;
+            // Keep the skin outline inside the flat part of the horizontal mask.
+            // Settle into the collar mask with zero slope at its upper edge.
+            const innerRadiusRatio = 0.25 + 0.16 * smoothFalloff((skinProgress - 0.6) / 0.4);
+            const lateral = smoothFalloff((Math.abs(across) / radius - innerRadiusRatio) / (1 - innerRadiusRatio));
+            const yawSide = across * Math.sign(ax);
+            const rearBlend = 1 - smoothFalloff(-yawSide / (skinTopRadius * 0.25));
+            const centerTravel = (1 - collarTopWeight) * skinFollow;
+            // Both curves arrive at the same collar value with zero slope. Easing
+            // the rear travel itself keeps it from reversing just above the seam.
+            const rearTravel = Math.max(0, REAR_NECK_YAW_FOLLOW - collarTopWeight) * Math.pow(skinFollow, 2.3);
+            weight = (collarTopWeight + centerTravel + (rearTravel - centerTravel) * rearBlend) * lateral;
+            const indentPhase = skinProgress < REAR_NECK_INDENT_PEAK
+              ? (REAR_NECK_INDENT_PEAK - skinProgress) / (REAR_NECK_INDENT_PEAK - REAR_NECK_INDENT_START)
+              : (skinProgress - REAR_NECK_INDENT_PEAK) / (1 - REAR_NECK_INDENT_PEAK);
+            const rearDistance = -yawSide / skinTopRadius;
+            const edgeBand = (1 - smoothFalloff((rearDistance - 0.15) / 0.15)) *
+              smoothFalloff((rearDistance - 0.38) / 0.23);
+            x += ax * (REAR_NECK_INDENT_PX / scale) * smoothFalloff(indentPhase) * edgeBand;
+            // Ease off the leading edge of the hidden overlap in rolled poses.
+            const towardTurn = Math.max(0, yawSide);
+            const edgeBlend = 1 - smoothFalloff(towardTurn / (skinTopRadius * 0.08));
+            hiddenEdgeTaper = towardTurn * ax * 0.27 * skinFollow * lateral * edgeBlend;
+          } else {
+            const collarEntry = smoothFalloff((by0 - collarTopY) / collarEntrySpan);
+            const collarHem = smoothFalloff((by0 - collarHoldY) / collarHemSpan);
+            weight = (collarFaceWeight + (collarTopWeight - collarFaceWeight) * collarEntry) * collarHem;
+            weight *= smoothFalloff((Math.abs(bx0 - neckBase0X) / neckRadius - 0.25) / 0.75);
+          }
+        }
+        x += neckShiftX * weight - neckAxisX * hiddenEdgeTaper;
+        y += neckShiftY * weight - neckAxisY * hiddenEdgeTaper;
+      }
       dst[i] = x * scale;
       dst[i + 1] = y * scale;
     }
