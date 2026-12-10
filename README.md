@@ -2,6 +2,8 @@
 
 达妮娅（Dania）的浏览器 Live2D 工作室。支持 28 层角色渲染、物理摆动、表情与 AIUEO 口型，以及在浏览器内处理的 MediaPipe 面捕。
 
+[在线体验达妮娅 Studio](https://dania.brinkzee.me/)
+
 ## 运行
 
 ```sh
