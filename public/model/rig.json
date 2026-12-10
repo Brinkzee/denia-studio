@@ -95,7 +95,7 @@
       "name": "Right Arm & Pink Sleeve",
       "nameZh": "右臂与粉色广袖",
       "group": "body",
-      "zIndex": 3,
+      "zIndex": 28,
       "pivot": [
         0.35665,
         0.405779
@@ -117,7 +117,7 @@
       "name": "Left Arm & Pink Sleeve",
       "nameZh": "左臂与粉色广袖",
       "group": "body",
-      "zIndex": 4,
+      "zIndex": 29,
       "pivot": [
         0.644321,
         0.40655
