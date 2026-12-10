@@ -179,7 +179,7 @@
       ],
       "meshCols": 6,
       "meshRows": 8,
-      "src": "./model/parts/cat_plushie.png",
+      "src": "./model/parts/cat_plushie.png?v=9e526877dd4d",
       "bounds": {
         "x": 604,
         "y": 1045,
